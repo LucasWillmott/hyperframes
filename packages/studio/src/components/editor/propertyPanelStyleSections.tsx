@@ -42,6 +42,7 @@ export function StyleSections({
   assets,
   onSetStyle,
   onImportAssets,
+  gsapBorderRadius,
 }: {
   projectId: string;
   element: DomEditSelection;
@@ -49,14 +50,19 @@ export function StyleSections({
   assets: string[];
   onSetStyle: (prop: string, value: string) => void | Promise<void>;
   onImportAssets?: (files: FileList) => Promise<string[]>;
+  gsapBorderRadius?: { tl: number; tr: number; br: number; bl: number } | null;
 }) {
   const styleEditingDisabled = !element.capabilities.canEditStyles;
   const isFlex = styles.display === "flex" || styles.display === "inline-flex";
   const radiusValue = parseNumericValue(styles["border-radius"]) ?? 0;
-  const radiusTL = parseNumericValue(styles["border-top-left-radius"]) ?? radiusValue;
-  const radiusTR = parseNumericValue(styles["border-top-right-radius"]) ?? radiusValue;
-  const radiusBR = parseNumericValue(styles["border-bottom-right-radius"]) ?? radiusValue;
-  const radiusBL = parseNumericValue(styles["border-bottom-left-radius"]) ?? radiusValue;
+  const radiusTL =
+    gsapBorderRadius?.tl ?? parseNumericValue(styles["border-top-left-radius"]) ?? radiusValue;
+  const radiusTR =
+    gsapBorderRadius?.tr ?? parseNumericValue(styles["border-top-right-radius"]) ?? radiusValue;
+  const radiusBR =
+    gsapBorderRadius?.br ?? parseNumericValue(styles["border-bottom-right-radius"]) ?? radiusValue;
+  const radiusBL =
+    gsapBorderRadius?.bl ?? parseNumericValue(styles["border-bottom-left-radius"]) ?? radiusValue;
   const opacityValue = Math.round((parseNumericValue(styles.opacity) ?? 1) * 100);
   const borderWidthValue =
     parsePxMetricValue(styles["border-width"] ?? "") ??
