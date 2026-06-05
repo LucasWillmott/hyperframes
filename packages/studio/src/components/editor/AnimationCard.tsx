@@ -17,6 +17,8 @@ import {
 } from "./gsapAnimationConstants";
 import { buildTweenSummary } from "./gsapAnimationHelpers";
 import { EaseCurveSection } from "./EaseCurveSection";
+import { ArcPathControls } from "./ArcPathControls";
+import type { ArcPathSegment } from "@hyperframes/core/gsap-parser";
 const BOOLEAN_PROPS = new Set(["visibility"]);
 const STRING_PROPS = new Set(["filter", "clipPath"]);
 
@@ -241,6 +243,15 @@ interface AnimationCardProps {
   onRemoveFromProperty?: (animationId: string, property: string) => void;
   onLivePreview?: (property: string, value: number | string) => void;
   onLivePreviewEnd?: () => void;
+  onSetArcPath?: (
+    animationId: string,
+    config: { enabled: boolean; autoRotate?: boolean | number; segments?: ArcPathSegment[] },
+  ) => void;
+  onUpdateArcSegment?: (
+    animationId: string,
+    segmentIndex: number,
+    update: Partial<ArcPathSegment>,
+  ) => void;
 }
 
 // fallow-ignore-next-line complexity
@@ -257,6 +268,8 @@ export const AnimationCard = memo(function AnimationCard({
   onRemoveFromProperty,
   onLivePreview,
   onLivePreviewEnd,
+  onSetArcPath,
+  onUpdateArcSegment,
 }: AnimationCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [addingProp, setAddingProp] = useState(false);
@@ -497,6 +510,31 @@ export const AnimationCard = memo(function AnimationCard({
                     removeTitle={`Remove ${PROP_LABELS[prop] ?? prop}`}
                   />
                 ))}
+              </div>
+            )}
+
+            {onSetArcPath && animation.keyframes && (
+              <div className="border-t border-neutral-800 pt-3">
+                <ArcPathControls
+                  arcPath={animation.arcPath ?? { enabled: false, autoRotate: false, segments: [] }}
+                  segmentCount={Math.max(0, (animation.keyframes?.keyframes?.length ?? 0) - 1)}
+                  onToggle={(enabled) =>
+                    onSetArcPath(animation.id, {
+                      enabled,
+                      segments: animation.arcPath?.segments,
+                    })
+                  }
+                  onUpdateSegment={(index, update) =>
+                    onUpdateArcSegment?.(animation.id, index, update)
+                  }
+                  onToggleAutoRotate={(autoRotate) =>
+                    onSetArcPath(animation.id, {
+                      enabled: true,
+                      autoRotate,
+                      segments: animation.arcPath?.segments,
+                    })
+                  }
+                />
               </div>
             )}
 
