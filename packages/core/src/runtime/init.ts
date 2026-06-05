@@ -999,6 +999,63 @@ export function initSandboxRuntimeModular(): void {
         mediaDurationFloorSeconds: resolution.mediaDurationFloorSeconds ?? null,
       },
     });
+    // Stamp data-start / data-duration on GSAP-targeted elements that lack
+    // them so the Studio timeline can discover individual animated elements.
+    if (state.capturedTimeline.getChildren) {
+      const rootComp = resolveRootCompositionElement();
+      const rootDuration = boundDuration > 0 ? boundDuration : 0;
+      try {
+        const seen = new Set<Element>();
+        for (const child of state.capturedTimeline.getChildren(false)) {
+          if (typeof child.targets !== "function") continue;
+          const startTime = typeof child.startTime === "function" ? child.startTime() : undefined;
+          const tweenDur = typeof child.duration === "function" ? child.duration() : undefined;
+          if (
+            typeof startTime !== "number" ||
+            typeof tweenDur !== "number" ||
+            !Number.isFinite(startTime) ||
+            !Number.isFinite(tweenDur)
+          )
+            continue;
+          for (const target of child.targets()) {
+            if (!(target instanceof HTMLElement)) continue;
+            if (target === rootComp) continue;
+            if (seen.has(target)) continue;
+            seen.add(target);
+            if (!target.hasAttribute("data-start")) {
+              target.setAttribute("data-start", String(Math.max(0, startTime)));
+            }
+            if (!target.hasAttribute("data-duration")) {
+              const allTweens = state.capturedTimeline.getChildren(true);
+              let minStart = startTime;
+              let maxEnd = startTime + tweenDur;
+              for (const t of allTweens) {
+                if (typeof t.targets !== "function") continue;
+                const targets = t.targets();
+                if (!targets.includes(target)) continue;
+                const s = typeof t.startTime === "function" ? t.startTime() : undefined;
+                const d = typeof t.duration === "function" ? t.duration() : undefined;
+                if (
+                  typeof s === "number" &&
+                  typeof d === "number" &&
+                  Number.isFinite(s) &&
+                  Number.isFinite(d)
+                ) {
+                  minStart = Math.min(minStart, s);
+                  maxEnd = Math.max(maxEnd, s + d);
+                }
+              }
+              const totalDur = Math.max(0, maxEnd - minStart);
+              target.setAttribute("data-start", String(Math.max(0, minStart)));
+              target.setAttribute("data-duration", String(totalDur > 0 ? totalDur : rootDuration));
+            }
+          }
+        }
+      } catch {
+        /* timeline access guard */
+      }
+    }
+
     // (Re-)probe all already-bound media elements against the new timeline.
     // Clear the cache first so elements probed against a prior timeline get fresh keyframes.
     for (const el of metadataBoundMedia) {
