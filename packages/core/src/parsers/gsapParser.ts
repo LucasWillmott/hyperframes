@@ -11,6 +11,8 @@
 import * as recast from "recast";
 import { parse as babelParse } from "@babel/parser";
 import {
+  type ArcPathConfig,
+  type ArcPathSegment,
   type GsapAnimation,
   type GsapKeyframesData,
   type GsapMethod,
@@ -19,6 +21,8 @@ import {
 } from "./gsapSerialize";
 
 export type {
+  ArcPathConfig,
+  ArcPathSegment,
   GsapAnimation,
   GsapMethod,
   ParsedGsap,
@@ -685,6 +689,84 @@ function parseSimpleArrayKeyframes(node: any, scope: ScopeBindings): GsapKeyfram
   };
 }
 
+// ── MotionPath Parsing ────────────────────────────────────────────────────
+
+interface MotionPathParseResult {
+  arcPath: ArcPathConfig;
+  waypoints: Array<{ x: number; y: number }>;
+}
+
+function parseMotionPathNode(node: any, scope: ScopeBindings): MotionPathParseResult | undefined {
+  if (!node) return undefined;
+
+  let pathNode: any;
+  let autoRotate: boolean | number = false;
+  let curviness = 1;
+  let isCubic = false;
+
+  if (node.type === "ObjectExpression") {
+    for (const prop of node.properties ?? []) {
+      if (!isObjectProperty(prop)) continue;
+      const key = propKeyName(prop);
+      if (key === "path") pathNode = prop.value;
+      else if (key === "autoRotate") {
+        const val = resolveNode(prop.value, scope);
+        autoRotate = typeof val === "number" ? val : val === true;
+      } else if (key === "curviness") {
+        const val = resolveNode(prop.value, scope);
+        if (typeof val === "number") curviness = val;
+      } else if (key === "type") {
+        const val = resolveNode(prop.value, scope);
+        if (val === "cubic") isCubic = true;
+      }
+    }
+  } else if (node.type === "ArrayExpression") {
+    pathNode = node;
+  }
+
+  if (!pathNode || pathNode.type !== "ArrayExpression") return undefined;
+
+  const elements = pathNode.elements ?? [];
+  const coords: Array<{ x: number; y: number }> = [];
+  for (const elem of elements) {
+    if (!elem || elem.type !== "ObjectExpression") continue;
+    const rec = objectExpressionToRecord(elem, scope);
+    const x = typeof rec.x === "number" ? rec.x : undefined;
+    const y = typeof rec.y === "number" ? rec.y : undefined;
+    if (x !== undefined && y !== undefined) coords.push({ x, y });
+  }
+
+  if (coords.length < 2) return undefined;
+
+  let waypoints: Array<{ x: number; y: number }>;
+  const segments: ArcPathSegment[] = [];
+
+  if (isCubic && coords.length >= 4) {
+    // type: "cubic" — coords are [anchor, cp1, cp2, anchor, cp1, cp2, anchor, ...]
+    // Every 3rd coord starting from 0 is an anchor, the two between are control points.
+    waypoints = [];
+    waypoints.push(coords[0]!);
+    for (let i = 1; i + 2 < coords.length; i += 3) {
+      const cp1 = coords[i]!;
+      const cp2 = coords[i + 1]!;
+      const anchor = coords[i + 2]!;
+      waypoints.push(anchor);
+      segments.push({ curviness, cp1, cp2 });
+    }
+  } else {
+    // Waypoint array with global curviness
+    waypoints = coords;
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      segments.push({ curviness });
+    }
+  }
+
+  return {
+    arcPath: { enabled: true, autoRotate, segments },
+    waypoints,
+  };
+}
+
 // fallow-ignore-next-line complexity
 function tweenCallToAnimation(
   call: TweenCallInfo,
@@ -695,6 +777,7 @@ function tweenCallToAnimation(
   const extras: Record<string, unknown> = {};
   let keyframesData: GsapKeyframesData | undefined;
   let hasUnresolvedKeyframes = false;
+  let motionPathResult: MotionPathParseResult | undefined;
 
   for (const [key, val] of Object.entries(vars)) {
     if (BUILTIN_VAR_KEYS.has(key)) continue;
@@ -704,6 +787,12 @@ function tweenCallToAnimation(
       const kfNode = findPropertyNode(call.varsArg, "keyframes");
       keyframesData = parseKeyframesNode(kfNode, scope);
       if (!keyframesData && kfNode) hasUnresolvedKeyframes = true;
+      continue;
+    }
+
+    if (key === "motionPath") {
+      const mpNode = findPropertyNode(call.varsArg, "motionPath");
+      motionPathResult = parseMotionPathNode(mpNode, scope);
       continue;
     }
 
@@ -734,6 +823,30 @@ function tweenCallToAnimation(
     keyframesData.easeEach = vars.easeEach as string;
   }
 
+  // When motionPath is present, reconstruct x/y as keyframe waypoints.
+  if (motionPathResult) {
+    const { waypoints } = motionPathResult;
+    if (!keyframesData) {
+      // No explicit keyframes — create synthetic percentage keyframes from waypoints.
+      const kf: GsapPercentageKeyframe[] = waypoints.map((wp, i) => ({
+        percentage: waypoints.length > 1 ? Math.round((i / (waypoints.length - 1)) * 100) : 0,
+        properties: { x: wp.x, y: wp.y },
+      }));
+      keyframesData = { format: "percentage", keyframes: kf };
+    } else {
+      // Merge waypoint positions into existing keyframes at matching percentages.
+      // If keyframe count matches waypoint count, assign positionally.
+      const kfs = keyframesData.keyframes;
+      if (kfs.length === waypoints.length) {
+        for (let i = 0; i < kfs.length; i++) {
+          kfs[i]!.properties.x = waypoints[i]!.x;
+          kfs[i]!.properties.y = waypoints[i]!.y;
+        }
+      }
+    }
+    // arcPath is attached below on the animation result.
+  }
+
   let fromProperties: Record<string, number | string> | undefined;
   if (call.method === "fromTo" && call.fromArg) {
     fromProperties = {};
@@ -762,6 +875,7 @@ function tweenCallToAnimation(
   };
   if (Object.keys(extras).length > 0) anim.extras = extras;
   if (keyframesData) anim.keyframes = keyframesData;
+  if (motionPathResult) anim.arcPath = motionPathResult.arcPath;
   if (hasUnresolvedKeyframes) anim.hasUnresolvedKeyframes = true;
   if (call.selector === "__unresolved__") anim.hasUnresolvedSelector = true;
   return anim;
