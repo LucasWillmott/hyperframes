@@ -46,15 +46,18 @@ export const ArcPathControls = memo(function ArcPathControls({
           type="button"
           onClick={handleToggle}
           disabled={disabled}
-          className={`relative h-5 w-9 rounded-full transition-colors ${
-            arcPath.enabled ? "bg-blue-600" : "bg-neutral-700"
-          }`}
+          className="relative rounded-full transition-all duration-150"
+          style={{ width: 28, height: 16, background: arcPath.enabled ? "#3B82F6" : "#27272A" }}
           title={arcPath.enabled ? "Disable arc motion" : "Enable arc motion"}
         >
           <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
-              arcPath.enabled ? "translate-x-4" : "translate-x-0.5"
-            }`}
+            className="absolute top-[2px] rounded-full transition-transform duration-150"
+            style={{
+              width: 12,
+              height: 12,
+              background: arcPath.enabled ? "#FAFAFA" : "#52525B",
+              transform: arcPath.enabled ? "translateX(14px)" : "translateX(2px)",
+            }}
           />
         </button>
       </div>
@@ -67,9 +70,12 @@ export const ArcPathControls = memo(function ArcPathControls({
               type="button"
               onClick={handleAutoRotate}
               disabled={disabled}
-              className={`relative h-5 w-9 rounded-full transition-colors ${
-                arcPath.autoRotate ? "bg-blue-600" : "bg-neutral-700"
-              }`}
+              className="relative rounded-full transition-all duration-150"
+              style={{
+                width: 28,
+                height: 16,
+                background: arcPath.autoRotate ? "#3B82F6" : "#27272A",
+              }}
               title={
                 arcPath.autoRotate
                   ? "Disable auto-rotate along path"
@@ -77,9 +83,13 @@ export const ArcPathControls = memo(function ArcPathControls({
               }
             >
               <span
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
-                  arcPath.autoRotate ? "translate-x-4" : "translate-x-0.5"
-                }`}
+                className="absolute top-[2px] rounded-full transition-transform duration-150"
+                style={{
+                  width: 12,
+                  height: 12,
+                  background: arcPath.autoRotate ? "#FAFAFA" : "#52525B",
+                  transform: arcPath.autoRotate ? "translateX(14px)" : "translateX(2px)",
+                }}
               />
             </button>
           </div>

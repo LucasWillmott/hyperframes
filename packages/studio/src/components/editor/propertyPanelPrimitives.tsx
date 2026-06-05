@@ -257,9 +257,9 @@ export function SliderControl({
         onMouseUp={() => commitDraft(draft)}
         onTouchEnd={() => commitDraft(draft)}
         onBlur={() => commitDraft(draft)}
-        className="h-2 min-w-0 w-full cursor-pointer appearance-none rounded-full bg-neutral-800 accent-[#3ce6ac] disabled:cursor-not-allowed"
+        className="h-[2px] min-w-0 w-full cursor-pointer appearance-none rounded-full bg-neutral-800 accent-blue-500 disabled:cursor-not-allowed"
       />
-      <div className="min-w-[52px] rounded-xl border border-neutral-800 bg-neutral-900 px-2 py-2 text-right text-[11px] font-medium text-neutral-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+      <div className="min-w-[52px] rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-right text-[11px] font-medium text-neutral-100 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
         {formatDisplayValue?.(draft) ?? displayValue}
       </div>
     </div>
@@ -350,7 +350,7 @@ export function Section({
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
   return (
-    <section className="min-w-0 border-t border-neutral-800/80">
+    <section className="min-w-0 border-t border-neutral-800/15">
       <button
         type="button"
         onClick={() => setCollapsed((v) => !v)}
@@ -358,7 +358,7 @@ export function Section({
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex-shrink-0 text-neutral-500">{icon}</span>
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-300">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
             {title}
           </h3>
         </div>
@@ -375,7 +375,7 @@ export function Section({
           </svg>
         </div>
       </button>
-      {!collapsed && <div className="px-4 pb-4">{children}</div>}
+      {!collapsed && <div className="px-5 pb-4">{children}</div>}
     </section>
   );
 }
