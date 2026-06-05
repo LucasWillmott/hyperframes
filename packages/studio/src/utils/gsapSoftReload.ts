@@ -4,7 +4,11 @@ type IframeWindow = Window & {
   __hfForceTimelineRebind?: () => void;
   __hfSuppressSceneMutations?: <T>(fn: () => T) => T;
   __hfStudioManualEditsApply?: () => void;
-  gsap?: { timeline?: (...args: unknown[]) => unknown };
+  gsap?: {
+    timeline?: (...args: unknown[]) => unknown;
+    registerPlugin?: (...plugins: unknown[]) => unknown;
+  };
+  MotionPathPlugin?: unknown;
 };
 
 function isGsapScript(text: string): boolean {
@@ -64,6 +68,12 @@ export function applySoftReload(iframe: HTMLIFrameElement | null, scriptText: st
     }
 
     oldScriptEl.remove();
+
+    // Register MotionPathPlugin if available (loaded by CDN tag or a prior soft reload)
+    if (win.MotionPathPlugin && win.gsap?.registerPlugin) {
+      win.gsap.registerPlugin(win.MotionPathPlugin);
+    }
+
     const newScript = doc.createElement("script");
     // IIFE prevents const/let redeclaration errors across consecutive edits.
     // Top-level declarations are scoped to the IIFE; window.* assignments
