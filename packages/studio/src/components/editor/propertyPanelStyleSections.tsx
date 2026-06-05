@@ -33,6 +33,7 @@ import {
 } from "./propertyPanelPrimitives";
 import { ColorField } from "./propertyPanelColor";
 import { GradientField, ImageFillField } from "./propertyPanelFill";
+import { BorderRadiusEditor } from "./BorderRadiusEditor";
 
 export function StyleSections({
   projectId,
@@ -56,7 +57,6 @@ export function StyleSections({
   const radiusTR = parseNumericValue(styles["border-top-right-radius"]) ?? radiusValue;
   const radiusBR = parseNumericValue(styles["border-bottom-right-radius"]) ?? radiusValue;
   const radiusBL = parseNumericValue(styles["border-bottom-left-radius"]) ?? radiusValue;
-  const radiusUniform = radiusTL === radiusTR && radiusTR === radiusBR && radiusBR === radiusBL;
   const opacityValue = Math.round((parseNumericValue(styles.opacity) ?? 1) * 100);
   const borderWidthValue =
     parsePxMetricValue(styles["border-width"] ?? "") ??
@@ -160,69 +160,27 @@ export function StyleSections({
 
       {hasVisualBackground && (
         <Section title="Radius" icon={<Settings size={15} />} defaultCollapsed>
-          {radiusUniform ? (
-            <SliderControl
-              value={radiusTL}
-              min={0}
-              max={Math.max(240, Math.ceil(radiusTL))}
-              step={1}
-              disabled={styleEditingDisabled}
-              displayValue={`${formatNumericValue(radiusTL)}px`}
-              formatDisplayValue={(next) => `${formatNumericValue(next)}px`}
-              onCommit={(next) => onSetStyle("border-radius", `${formatNumericValue(next)}px`)}
-            />
-          ) : (
-            <div className={RESPONSIVE_GRID}>
-              <MetricField
-                label="TL"
-                value={formatNumericValue(radiusTL)}
-                disabled={styleEditingDisabled}
-                liveCommit
-                onCommit={(next) =>
-                  onSetStyle(
-                    "border-top-left-radius",
-                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
-                  )
-                }
-              />
-              <MetricField
-                label="TR"
-                value={formatNumericValue(radiusTR)}
-                disabled={styleEditingDisabled}
-                liveCommit
-                onCommit={(next) =>
-                  onSetStyle(
-                    "border-top-right-radius",
-                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
-                  )
-                }
-              />
-              <MetricField
-                label="BR"
-                value={formatNumericValue(radiusBR)}
-                disabled={styleEditingDisabled}
-                liveCommit
-                onCommit={(next) =>
-                  onSetStyle(
-                    "border-bottom-right-radius",
-                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
-                  )
-                }
-              />
-              <MetricField
-                label="BL"
-                value={formatNumericValue(radiusBL)}
-                disabled={styleEditingDisabled}
-                liveCommit
-                onCommit={(next) =>
-                  onSetStyle(
-                    "border-bottom-left-radius",
-                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
-                  )
-                }
-              />
-            </div>
-          )}
+          <BorderRadiusEditor
+            tl={radiusTL}
+            tr={radiusTR}
+            br={radiusBR}
+            bl={radiusBL}
+            disabled={styleEditingDisabled}
+            onCommit={(corner, value) => {
+              const px = `${formatNumericValue(value)}px`;
+              if (corner === "all") {
+                onSetStyle("border-radius", px);
+              } else {
+                const prop = {
+                  tl: "border-top-left-radius",
+                  tr: "border-top-right-radius",
+                  br: "border-bottom-right-radius",
+                  bl: "border-bottom-left-radius",
+                }[corner];
+                onSetStyle(prop, px);
+              }
+            }}
+          />
         </Section>
       )}
 
