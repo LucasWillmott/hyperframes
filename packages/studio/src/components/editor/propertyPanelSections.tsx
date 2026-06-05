@@ -268,9 +268,7 @@ function TextFieldEditor({
           <div className="truncate text-[11px] font-medium text-neutral-100">
             {formatTextFieldPreview(field.value) || "Text"}
           </div>
-          <div className="text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-            {field.tagName}
-          </div>
+          <div className="text-[10px] text-neutral-500">{field.tagName}</div>
         </div>
         {showRemove && (
           <button
@@ -426,7 +424,7 @@ export function TextSection({
                         {formatTextFieldPreview(field.value) || `Text ${index + 1}`}
                       </span>
                     </div>
-                    <span className="flex-shrink-0 rounded-md border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                    <span className="flex-shrink-0 rounded-md border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-[10px] text-neutral-500">
                       {field.tagName}
                     </span>
                   </div>

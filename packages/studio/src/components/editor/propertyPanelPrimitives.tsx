@@ -358,9 +358,7 @@ export function Section({
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex-shrink-0 text-neutral-500">{icon}</span>
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
-            {title}
-          </h3>
+          <h3 className="text-[12px] font-semibold text-neutral-300">{title}</h3>
         </div>
         <div className="flex items-center gap-2">
           {accessory}

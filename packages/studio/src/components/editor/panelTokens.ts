@@ -20,8 +20,7 @@ export const PANEL_FIELD_CLS =
 
 export const PANEL_LABEL_CLS = "text-[11px] font-medium text-neutral-400";
 
-export const PANEL_SECTION_HEADER_CLS =
-  "text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500";
+export const PANEL_SECTION_HEADER_CLS = "text-[12px] font-semibold text-neutral-300";
 
 export const PANEL_TOGGLE = {
   width: 28,
