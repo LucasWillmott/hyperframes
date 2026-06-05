@@ -100,7 +100,7 @@ function PropertyRow({
             type="button"
             onClick={() => onCommit(isVisible ? "hidden" : "visible")}
             className={`flex-shrink-0 rounded-full transition-all duration-150 relative`}
-            style={{ width: 28, height: 16, background: isVisible ? "#3B82F6" : "#27272A" }}
+            style={{ width: 28, height: 16, background: isVisible ? "#2DD4BF" : "#27272A" }}
             title={isVisible ? "Visible — click to hide" : "Hidden — click to show"}
           >
             <span
@@ -368,7 +368,7 @@ export const AnimationCard = memo(function AnimationCard({
         className="flex w-full items-center gap-2 py-1.5"
       >
         <span
-          className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-400"
+          className="rounded bg-teal-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-teal-400"
           title={METHOD_TOOLTIPS[animation.method]}
         >
           {methodLabel}
@@ -497,7 +497,7 @@ export const AnimationCard = memo(function AnimationCard({
             )}
 
             {animation.method === "fromTo" && Object.keys(animation.properties).length > 0 && (
-              <p className="text-[9px] font-semibold uppercase tracking-wider text-blue-400/70">
+              <p className="text-[9px] font-semibold uppercase tracking-wider text-teal-400/70">
                 To
               </p>
             )}

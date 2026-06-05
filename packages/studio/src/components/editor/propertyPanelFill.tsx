@@ -278,7 +278,7 @@ export function GradientField({
               checked={parsed.repeating}
               disabled={disabled}
               onChange={(e) => patch({ repeating: e.target.checked })}
-              className="h-4 w-4 rounded border-neutral-700 bg-neutral-950 text-blue-500 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-neutral-700 bg-neutral-950 text-teal-400 focus:ring-teal-400"
             />
             Repeat
           </label>

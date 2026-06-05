@@ -106,7 +106,7 @@ export const MotionPathOverlay = memo(function MotionPathOverlay({
 
   return (
     <svg className="absolute inset-0 pointer-events-none z-20 overflow-visible">
-      <path d={pathD} fill="none" stroke="rgba(59, 130, 246, 0.4)" strokeWidth={2} />
+      <path d={pathD} fill="none" stroke="rgba(45, 212, 191, 0.4)" strokeWidth={2} />
 
       {controlPoints.map((cp) => (
         <g key={`${cp.segIndex}-${cp.type}`}>
@@ -135,7 +135,7 @@ export const MotionPathOverlay = memo(function MotionPathOverlay({
           cx={pt.x}
           cy={pt.y}
           r={5}
-          fill="#3b82f6"
+          fill="#2DD4BF"
           stroke="rgba(255,255,255,0.5)"
           strokeWidth={1}
           className="pointer-events-auto cursor-pointer"

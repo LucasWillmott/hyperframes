@@ -257,7 +257,7 @@ export function SliderControl({
         onMouseUp={() => commitDraft(draft)}
         onTouchEnd={() => commitDraft(draft)}
         onBlur={() => commitDraft(draft)}
-        className="h-[2px] min-w-0 w-full cursor-pointer appearance-none rounded-full bg-neutral-800 accent-blue-500 disabled:cursor-not-allowed"
+        className="h-[2px] min-w-0 w-full cursor-pointer appearance-none rounded-full bg-neutral-800 accent-teal-400 disabled:cursor-not-allowed"
       />
       <div className="min-w-[52px] rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-right text-[11px] font-medium text-neutral-100 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
         {formatDisplayValue?.(draft) ?? displayValue}

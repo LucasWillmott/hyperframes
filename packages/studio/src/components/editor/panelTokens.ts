@@ -10,8 +10,8 @@ export const PANEL_COLOR = {
   textSecondary: "#A1A1AA",
   textTertiary: "#52525B",
   textMuted: "#3F3F46",
-  accent: "#3B82F6",
-  accentMuted: "rgba(59, 130, 246, 0.3)",
+  accent: "#2DD4BF",
+  accentMuted: "rgba(45, 212, 191, 0.3)",
   danger: "#EF4444",
 } as const;
 

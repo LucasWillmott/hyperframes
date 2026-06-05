@@ -47,7 +47,7 @@ export const ArcPathControls = memo(function ArcPathControls({
           onClick={handleToggle}
           disabled={disabled}
           className="relative rounded-full transition-all duration-150"
-          style={{ width: 28, height: 16, background: arcPath.enabled ? "#3B82F6" : "#27272A" }}
+          style={{ width: 28, height: 16, background: arcPath.enabled ? "#2DD4BF" : "#27272A" }}
           title={arcPath.enabled ? "Disable arc motion" : "Enable arc motion"}
         >
           <span
@@ -74,7 +74,7 @@ export const ArcPathControls = memo(function ArcPathControls({
               style={{
                 width: 28,
                 height: 16,
-                background: arcPath.autoRotate ? "#3B82F6" : "#27272A",
+                background: arcPath.autoRotate ? "#2DD4BF" : "#27272A",
               }}
               title={
                 arcPath.autoRotate
