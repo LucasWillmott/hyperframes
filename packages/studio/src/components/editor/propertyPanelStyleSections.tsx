@@ -52,6 +52,11 @@ export function StyleSections({
   const styleEditingDisabled = !element.capabilities.canEditStyles;
   const isFlex = styles.display === "flex" || styles.display === "inline-flex";
   const radiusValue = parseNumericValue(styles["border-radius"]) ?? 0;
+  const radiusTL = parseNumericValue(styles["border-top-left-radius"]) ?? radiusValue;
+  const radiusTR = parseNumericValue(styles["border-top-right-radius"]) ?? radiusValue;
+  const radiusBR = parseNumericValue(styles["border-bottom-right-radius"]) ?? radiusValue;
+  const radiusBL = parseNumericValue(styles["border-bottom-left-radius"]) ?? radiusValue;
+  const radiusUniform = radiusTL === radiusTR && radiusTR === radiusBR && radiusBR === radiusBL;
   const opacityValue = Math.round((parseNumericValue(styles.opacity) ?? 1) * 100);
   const borderWidthValue =
     parsePxMetricValue(styles["border-width"] ?? "") ??
@@ -155,16 +160,69 @@ export function StyleSections({
 
       {hasVisualBackground && (
         <Section title="Radius" icon={<Settings size={15} />} defaultCollapsed>
-          <SliderControl
-            value={radiusValue}
-            min={0}
-            max={Math.max(240, Math.ceil(radiusValue))}
-            step={1}
-            disabled={styleEditingDisabled}
-            displayValue={`${formatNumericValue(radiusValue)}px`}
-            formatDisplayValue={(next) => `${formatNumericValue(next)}px`}
-            onCommit={(next) => onSetStyle("border-radius", `${formatNumericValue(next)}px`)}
-          />
+          {radiusUniform ? (
+            <SliderControl
+              value={radiusTL}
+              min={0}
+              max={Math.max(240, Math.ceil(radiusTL))}
+              step={1}
+              disabled={styleEditingDisabled}
+              displayValue={`${formatNumericValue(radiusTL)}px`}
+              formatDisplayValue={(next) => `${formatNumericValue(next)}px`}
+              onCommit={(next) => onSetStyle("border-radius", `${formatNumericValue(next)}px`)}
+            />
+          ) : (
+            <div className={RESPONSIVE_GRID}>
+              <MetricField
+                label="TL"
+                value={formatNumericValue(radiusTL)}
+                disabled={styleEditingDisabled}
+                liveCommit
+                onCommit={(next) =>
+                  onSetStyle(
+                    "border-top-left-radius",
+                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
+                  )
+                }
+              />
+              <MetricField
+                label="TR"
+                value={formatNumericValue(radiusTR)}
+                disabled={styleEditingDisabled}
+                liveCommit
+                onCommit={(next) =>
+                  onSetStyle(
+                    "border-top-right-radius",
+                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
+                  )
+                }
+              />
+              <MetricField
+                label="BR"
+                value={formatNumericValue(radiusBR)}
+                disabled={styleEditingDisabled}
+                liveCommit
+                onCommit={(next) =>
+                  onSetStyle(
+                    "border-bottom-right-radius",
+                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
+                  )
+                }
+              />
+              <MetricField
+                label="BL"
+                value={formatNumericValue(radiusBL)}
+                disabled={styleEditingDisabled}
+                liveCommit
+                onCommit={(next) =>
+                  onSetStyle(
+                    "border-bottom-left-radius",
+                    `${formatNumericValue(parseNumericValue(next) ?? 0)}px`,
+                  )
+                }
+              />
+            </div>
+          )}
         </Section>
       )}
 
