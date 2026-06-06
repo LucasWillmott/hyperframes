@@ -171,12 +171,15 @@ export function scanAllRuntimeKeyframes(iframe: HTMLIFrameElement | null): Map<
         }
       }
 
-      // Flat tweens: synthesize keyframe entries from tween start positions
+      // Flat tweens: synthesize start + end keyframe entries
       if (!tlDuration || tlDuration <= 0) continue;
       const tweenStart = typeof tween.startTime === "function" ? tween.startTime() : undefined;
       if (typeof tweenStart !== "number" || !Number.isFinite(tweenStart)) continue;
+      const tweenDur = typeof tween.duration === "function" ? tween.duration() : 0;
 
-      const pct = Math.round((tweenStart / tlDuration) * 1000) / 10;
+      const startPct = Math.round((tweenStart / tlDuration) * 1000) / 10;
+      const endPct =
+        tweenDur > 0 ? Math.round(((tweenStart + tweenDur) / tlDuration) * 1000) / 10 : startPct;
       const properties: Record<string, number | string> = {};
       const skip = new Set([
         "ease",
@@ -201,11 +204,12 @@ export function scanAllRuntimeKeyframes(iframe: HTMLIFrameElement | null): Map<
         const id = (target as HTMLElement).id;
         if (!id) continue;
         const existing = result.get(id);
-        if (existing) {
-          existing.keyframes.push({ percentage: pct, properties });
-        } else {
-          result.set(id, { keyframes: [{ percentage: pct, properties }] });
+        const entries = existing ?? { keyframes: [] };
+        entries.keyframes.push({ percentage: startPct, properties });
+        if (endPct !== startPct) {
+          entries.keyframes.push({ percentage: endPct, properties });
         }
+        if (!existing) result.set(id, entries);
       }
     }
   }
