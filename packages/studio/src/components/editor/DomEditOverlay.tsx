@@ -91,19 +91,26 @@ export const DomEditOverlay = memo(function DomEditOverlay({
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
-  const selectionBorderRadius = (() => {
-    if (!selection?.element) return 4;
+  const selectionShapeStyles = (() => {
+    const fallback = {
+      borderRadius: 4 as string | number,
+      clipPath: undefined as string | undefined,
+    };
+    if (!selection?.element) return fallback;
     try {
       const tag = selection.element.tagName.toLowerCase();
-      if (tag === "svg" || tag === "img" || tag === "video" || tag === "canvas") return 4;
+      if (tag === "svg" || tag === "img" || tag === "video" || tag === "canvas") return fallback;
       const win = selection.element.ownerDocument.defaultView;
-      if (!win) return 4;
+      if (!win) return fallback;
       const cs = win.getComputedStyle(selection.element);
       const br = cs.borderRadius;
-      if (!br || br === "0px") return 4;
-      return br;
+      const cp = cs.clipPath;
+      return {
+        borderRadius: br && br !== "0px" ? br : 4,
+        clipPath: cp && cp !== "none" ? cp : undefined,
+      };
     } catch {
-      return 4;
+      return fallback;
     }
   })();
   const gestureRef = useRef<GestureState | null>(null);
@@ -341,23 +348,29 @@ export const DomEditOverlay = memo(function DomEditOverlay({
           aria-hidden="true"
           data-dom-edit-hover-box="true"
           className="pointer-events-none absolute border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
-          style={{
-            left: hoverRect.left,
-            top: hoverRect.top,
-            width: hoverRect.width,
-            height: hoverRect.height,
-            borderRadius: (() => {
-              try {
-                const cs = hoverSelection.element.ownerDocument.defaultView?.getComputedStyle(
-                  hoverSelection.element,
-                );
-                const br = cs?.borderRadius;
-                return br && br !== "0px" ? br : 12;
-              } catch {
-                return 12;
+          style={(() => {
+            let br: string | number = 4;
+            let cp: string | undefined;
+            try {
+              const el = hoverSelection.element;
+              const tag = el.tagName.toLowerCase();
+              if (tag !== "svg" && tag !== "img" && tag !== "video" && tag !== "canvas") {
+                const cs = el.ownerDocument.defaultView?.getComputedStyle(el);
+                if (cs?.borderRadius && cs.borderRadius !== "0px") br = cs.borderRadius;
+                if (cs?.clipPath && cs.clipPath !== "none") cp = cs.clipPath;
               }
-            })(),
-          }}
+            } catch {
+              /* cross-origin guard */
+            }
+            return {
+              left: hoverRect.left,
+              top: hoverRect.top,
+              width: hoverRect.width,
+              height: hoverRect.height,
+              borderRadius: br,
+              clipPath: cp,
+            };
+          })()}
         />
       )}
       {hasGroupSelection && groupOverlayItems.length > 1 && groupBounds && (
@@ -425,13 +438,14 @@ export const DomEditOverlay = memo(function DomEditOverlay({
             key={selectionKey}
             ref={boxRef}
             data-dom-edit-selection-box="true"
-            className="pointer-events-auto absolute border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
+            className={`pointer-events-auto absolute ${selectionShapeStyles.clipPath ? "shadow-[inset_0_0_0_2px_rgba(60,230,172,0.6)]" : "border border-studio-accent/80 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"} bg-studio-accent/5`}
             style={{
               left: overlayRect.left,
               top: overlayRect.top,
               width: overlayRect.width,
               height: overlayRect.height,
-              borderRadius: selectionBorderRadius ?? 12,
+              borderRadius: selectionShapeStyles.borderRadius,
+              clipPath: selectionShapeStyles.clipPath,
               cursor:
                 allowCanvasMovement && selection.capabilities.canApplyManualOffset
                   ? "move"
