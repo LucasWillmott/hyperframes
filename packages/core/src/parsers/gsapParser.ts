@@ -1659,18 +1659,54 @@ export function setArcPathInScript(
   const anim = loc.target.animation;
 
   if (!config.enabled) {
-    // Disable arc: remove motionPath from vars, x/y stay in keyframes
+    // Disable arc: restore x/y from motionPath's last waypoint, then remove motionPath
+    const motionPathProp = varsArg.properties.find(
+      (p: any) => isObjectProperty(p) && propKeyName(p) === "motionPath",
+    );
+    if (motionPathProp) {
+      const mpVal = motionPathProp.value;
+      let pathArr: any[] | undefined;
+      if (mpVal?.type === "ObjectExpression") {
+        const pathProp = mpVal.properties.find(
+          (p: any) => isObjectProperty(p) && propKeyName(p) === "path",
+        );
+        if (pathProp?.value?.type === "ArrayExpression") pathArr = pathProp.value.elements;
+      }
+      if (pathArr && pathArr.length > 0) {
+        const last = pathArr[pathArr.length - 1];
+        if (last?.type === "ObjectExpression") {
+          for (const p of last.properties) {
+            const k = propKeyName(p);
+            if (k === "x" || k === "y") {
+              const v = p.value?.value;
+              if (typeof v === "number") setVarsKey(varsArg, k, v);
+            }
+          }
+        }
+      }
+    }
     removeVarsKey(varsArg, "motionPath");
     return recast.print(loc.parsed.ast).code;
   }
 
-  // Extract x/y waypoints from keyframes
+  // Extract x/y waypoints from keyframes or flat tween properties
   const kfs = anim.keyframes?.keyframes ?? [];
   const waypoints: Array<{ x: number; y: number }> = [];
   for (const kf of kfs) {
     const x = typeof kf.properties.x === "number" ? kf.properties.x : undefined;
     const y = typeof kf.properties.y === "number" ? kf.properties.y : undefined;
     if (x !== undefined && y !== undefined) waypoints.push({ x, y });
+  }
+
+  // For flat tweens with x/y in properties, synthesize start → end waypoints
+  if (waypoints.length < 2) {
+    const px = anim.properties.x;
+    const py = anim.properties.y;
+    if (typeof px === "number" || typeof py === "number") {
+      waypoints.length = 0;
+      waypoints.push({ x: 0, y: 0 });
+      waypoints.push({ x: typeof px === "number" ? px : 0, y: typeof py === "number" ? py : 0 });
+    }
   }
 
   if (waypoints.length < 2) return script;
@@ -1711,6 +1747,10 @@ export function setArcPathInScript(
       }
     }
   }
+
+  // Strip flat x/y from vars (they're now in motionPath)
+  removeVarsKey(varsArg, "x");
+  removeVarsKey(varsArg, "y");
 
   return recast.print(loc.parsed.ast).code;
 }
