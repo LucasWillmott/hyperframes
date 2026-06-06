@@ -127,7 +127,7 @@ const FORMAT_INFO: Record<"mp4" | "webm" | "mov", { label: string; desc: string 
   },
 };
 
-function FormatInfoTooltip({ format }: { format: "mp4" | "webm" | "mov" }) {
+function _FormatInfoTooltip({ format }: { format: "mp4" | "webm" | "mov" }) {
   const [open, setOpen] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -209,80 +209,83 @@ function FormatExportButton({
   // MOV (ProRes) is a fixed-quality codec — quality selector has no effect.
   const showQuality = format !== "mov";
 
+  const selectCls =
+    "h-7 px-2 text-[11px] bg-panel-input rounded-md text-panel-text-2 outline-none appearance-none cursor-pointer disabled:opacity-50 hover:bg-panel-hover transition-colors";
+
   return (
-    <div className="flex items-center gap-1 flex-wrap justify-end">
-      <FormatInfoTooltip format={format} />
-      {/* Resolution must remain the leftmost <select> in this row — it
-          carries `rounded-l` for the joined-button look. If you ever hide it
-          (feature-flag, etc.), move `rounded-l` to whichever element ends up
-          leftmost. */}
-      <select
-        value={resolution}
-        onChange={(e) => setResolution(e.target.value as ResolutionPreset | "auto")}
-        disabled={isRendering}
-        className="h-5 px-1 text-[10px] rounded-l bg-panel-input border border-panel-border-input text-panel-text-2 outline-none disabled:opacity-50"
-      >
-        {SCALE_OPTION_ORDER.map((value) => (
-          <option key={value} value={value} disabled={!scaleApplies(value, compositionDimensions)}>
-            {scaleOptionLabel(value, compositionDimensions)}
-          </option>
-        ))}
-      </select>
-      {showQuality && (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-1.5 flex-wrap">
         <select
-          value={quality}
+          value={format}
           onChange={(e) => {
-            const v = e.target.value as "draft" | "standard" | "high";
-            setQuality(v);
-            persistRenderSettings(format, v, fps);
+            const v = e.target.value as "mp4" | "webm" | "mov";
+            setFormat(v);
+            persistRenderSettings(v, quality, fps);
           }}
           disabled={isRendering}
-          title={QUALITY_OPTIONS.find((q) => q.value === quality)?.title}
-          className="h-5 px-1 text-[10px] bg-panel-input border border-panel-border-input text-panel-text-2 outline-none disabled:opacity-50"
+          className={selectCls}
         >
-          {QUALITY_OPTIONS.map((q) => (
-            <option key={q.value} value={q.value} title={q.title}>
-              {q.label}
+          <option value="mp4">MP4</option>
+          <option value="mov">MOV (ProRes)</option>
+          <option value="webm">WebM</option>
+        </select>
+        <select
+          value={resolution}
+          onChange={(e) => setResolution(e.target.value as ResolutionPreset | "auto")}
+          disabled={isRendering}
+          className={selectCls}
+        >
+          {SCALE_OPTION_ORDER.map((value) => (
+            <option
+              key={value}
+              value={value}
+              disabled={!scaleApplies(value, compositionDimensions)}
+            >
+              {scaleOptionLabel(value, compositionDimensions)}
             </option>
           ))}
         </select>
-      )}
-      <select
-        value={fps}
-        onChange={(e) => {
-          const v = Number(e.target.value) as 24 | 30 | 60;
-          setFps(v);
-          persistRenderSettings(format, quality, v);
-        }}
-        disabled={isRendering}
-        title="Frames per second"
-        className="h-5 px-1 text-[10px] bg-panel-input border border-panel-border-input text-panel-text-2 outline-none disabled:opacity-50"
-      >
-        <option value={24}>24fps</option>
-        <option value={30}>30fps</option>
-        <option value={60}>60fps</option>
-      </select>
-      <select
-        value={format}
-        onChange={(e) => {
-          const v = e.target.value as "mp4" | "webm" | "mov";
-          setFormat(v);
-          persistRenderSettings(v, quality, fps);
-        }}
-        disabled={isRendering}
-        className="h-5 px-1 text-[10px] bg-panel-input border border-panel-border-input text-panel-text-2 outline-none disabled:opacity-50"
-      >
-        <option value="mp4">MP4</option>
-        <option value="mov">MOV</option>
-        <option value="webm">WebM</option>
-      </select>
+        <select
+          value={fps}
+          onChange={(e) => {
+            const v = Number(e.target.value) as 24 | 30 | 60;
+            setFps(v);
+            persistRenderSettings(format, quality, v);
+          }}
+          disabled={isRendering}
+          className={selectCls}
+        >
+          <option value={24}>24fps</option>
+          <option value={30}>30fps</option>
+          <option value={60}>60fps</option>
+        </select>
+        {showQuality && (
+          <select
+            value={quality}
+            onChange={(e) => {
+              const v = e.target.value as "draft" | "standard" | "high";
+              setQuality(v);
+              persistRenderSettings(format, v, fps);
+            }}
+            disabled={isRendering}
+            title={QUALITY_OPTIONS.find((q) => q.value === quality)?.title}
+            className={selectCls}
+          >
+            {QUALITY_OPTIONS.map((q) => (
+              <option key={q.value} value={q.value} title={q.title}>
+                {q.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       <button
         onClick={() => {
           trackStudioEvent("render_start", { format, quality, resolution, fps });
           void onStartRender(format, quality, resolution, fps);
         }}
         disabled={isRendering}
-        className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-r bg-studio-accent text-[#09090B] hover:brightness-110 transition-colors disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-1.5 h-8 text-[11px] font-semibold rounded-md bg-panel-accent text-[#09090B] hover:brightness-110 transition-colors disabled:opacity-50"
       >
         {isRendering ? "Rendering..." : "Export"}
       </button>
@@ -313,23 +316,23 @@ export const RenderQueue = memo(function RenderQueue({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header — no title, already shown in header button */}
-      <div className="flex items-center justify-end flex-wrap gap-y-1.5 px-3 py-2 border-b border-panel-border flex-shrink-0">
-        <div className="flex items-center gap-1.5">
+      <div className="px-3 py-3 border-b border-panel-border flex-shrink-0">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[12px] font-semibold text-panel-text-1">Export</span>
           {completedCount > 0 && (
             <button
               onClick={onClearCompleted}
-              className="text-[10px] text-panel-text-5 hover:text-panel-text-3 transition-colors"
+              className="text-[10px] text-panel-text-4 hover:text-panel-text-2 transition-colors"
             >
-              Clear
+              Clear history
             </button>
           )}
-          <FormatExportButton
-            onStartRender={onStartRender}
-            isRendering={isRendering}
-            compositionDimensions={compositionDimensions}
-          />
         </div>
+        <FormatExportButton
+          onStartRender={onStartRender}
+          isRendering={isRendering}
+          compositionDimensions={compositionDimensions}
+        />
       </div>
 
       {/* Job list */}

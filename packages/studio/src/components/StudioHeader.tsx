@@ -264,6 +264,16 @@ export function StudioHeader({
           </svg>
           Inspector
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setRightPanelTab("renders");
+            setRightCollapsed(false);
+          }}
+          className="h-7 flex items-center gap-1.5 px-3 rounded-md text-[11px] font-semibold bg-panel-accent text-[#09090B] hover:brightness-110 transition-colors"
+        >
+          Export
+        </button>
       </div>
     </div>
   );
