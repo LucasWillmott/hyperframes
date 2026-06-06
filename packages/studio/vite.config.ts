@@ -190,25 +190,6 @@ export default defineConfig({
     // through Vite SSR. Externalizing them makes SSR load the native Node modules
     // instead of esbuild-transforming the `require` into a shim that throws
     // "Dynamic require of fs is not supported". Browser bundles never reach them.
-    external: [
-      "recast",
-      "@babel/parser",
-      "ast-types",
-      "fs",
-      "path",
-      "child_process",
-      "crypto",
-      "os",
-      "stream",
-      "url",
-      "util",
-      "events",
-      "http",
-      "https",
-      "net",
-      "tls",
-      "zlib",
-      "buffer",
-    ],
+    external: ["recast", "@babel/parser", "ast-types"],
   },
 });
