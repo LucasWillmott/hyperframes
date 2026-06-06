@@ -17,6 +17,7 @@ export interface StudioHeaderProps {
   refreshCaptureFrameTime: () => void;
   inspectorButtonActive: boolean;
   inspectorPanelActive: boolean;
+  onExport?: () => void;
 }
 
 function HyperframesLogo() {
@@ -147,6 +148,7 @@ export function StudioHeader({
   refreshCaptureFrameTime,
   inspectorButtonActive,
   inspectorPanelActive,
+  onExport,
 }: StudioHeaderProps) {
   const { projectId, editHistory, handleUndo, handleRedo } = useStudioContext();
   const { rightCollapsed, setRightCollapsed, setRightPanelTab } = usePanelLayoutContext();
@@ -269,6 +271,7 @@ export function StudioHeader({
           onClick={() => {
             setRightPanelTab("renders");
             setRightCollapsed(false);
+            onExport?.();
           }}
           className="h-7 flex items-center gap-1.5 px-3 rounded-md text-[11px] font-semibold bg-panel-accent text-[#09090B] hover:brightness-110 transition-colors"
         >
