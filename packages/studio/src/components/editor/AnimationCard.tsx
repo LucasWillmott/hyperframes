@@ -530,7 +530,10 @@ export const AnimationCard = memo(function AnimationCard({
                     arcPath={
                       animation.arcPath ?? { enabled: false, autoRotate: false, segments: [] }
                     }
-                    segmentCount={Math.max(0, (animation.keyframes?.keyframes?.length ?? 0) - 1)}
+                    segmentCount={Math.max(
+                      animation.properties.x != null || animation.properties.y != null ? 1 : 0,
+                      (animation.keyframes?.keyframes?.length ?? 0) - 1,
+                    )}
                     onToggle={(enabled) =>
                       onSetArcPath(animation.id, {
                         enabled,
