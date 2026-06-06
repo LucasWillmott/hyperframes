@@ -318,7 +318,7 @@ export const LayersPanel = memo(function LayersPanel() {
                   selected
                     ? "bg-panel-accent/18 text-panel-accent"
                     : isCompHost
-                      ? "bg-teal-900/40 text-teal-400"
+                      ? "bg-panel-accent/40 text-panel-accent"
                       : "bg-panel-hover text-panel-text-4"
                 }`}
               >

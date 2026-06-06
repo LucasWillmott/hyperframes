@@ -273,7 +273,7 @@ export function StudioHeader({
             setRightCollapsed(false);
             onExport?.();
           }}
-          className="h-7 flex items-center gap-1.5 px-3 rounded-md text-[11px] font-semibold bg-panel-accent text-[#09090B] hover:brightness-110 transition-colors"
+          className="h-7 flex items-center gap-1.5 px-3 rounded-md text-[11px] font-semibold bg-studio-accent text-[#09090B] hover:brightness-110 transition-colors"
         >
           Export
         </button>

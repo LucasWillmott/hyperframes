@@ -29,7 +29,7 @@ export default {
           "text-3": "#71717A",
           "text-4": "#52525B",
           "text-5": "#3F3F46",
-          accent: "#2DD4BF",
+          accent: "#3CE6AC",
           danger: "#EF4444",
         },
       },
