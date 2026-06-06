@@ -69,15 +69,31 @@ export function applySoftReload(iframe: HTMLIFrameElement | null, scriptText: st
 
     oldScriptEl.remove();
 
-    // Register MotionPathPlugin if available (loaded by CDN tag or a prior soft reload)
+    // Load MotionPathPlugin on demand if the script uses motionPath
+    const needsMotionPath = /motionPath\s*[:{]/.test(scriptText);
+    if (needsMotionPath && !win.MotionPathPlugin && win.gsap) {
+      const pluginScript = doc.createElement("script");
+      pluginScript.src = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js";
+      pluginScript.onload = () => {
+        if (win.MotionPathPlugin && win.gsap?.registerPlugin) {
+          win.gsap.registerPlugin(win.MotionPathPlugin);
+        }
+        const s = doc.createElement("script");
+        s.textContent = `(function(){${scriptText}\n})();`;
+        doc.body.appendChild(s);
+        win.__hfForceTimelineRebind?.();
+        win.__player?.seek?.(currentTime);
+        win.__hfStudioManualEditsApply?.();
+      };
+      doc.head.appendChild(pluginScript);
+      return;
+    }
+
     if (win.MotionPathPlugin && win.gsap?.registerPlugin) {
       win.gsap.registerPlugin(win.MotionPathPlugin);
     }
 
     const newScript = doc.createElement("script");
-    // IIFE prevents const/let redeclaration errors across consecutive edits.
-    // Top-level declarations are scoped to the IIFE; window.* assignments
-    // (e.g. window.__timelines["root"] = tl) still reach the global scope.
     newScript.textContent = `(function(){${scriptText}\n})();`;
     doc.body.appendChild(newScript);
 
