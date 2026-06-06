@@ -14,6 +14,56 @@ import { createDomEditOverlayGestureHandlers } from "./useDomEditOverlayGestures
 import { SnapGuideOverlay, type SnapGuidesState } from "./SnapGuideOverlay";
 import { GridOverlay } from "./GridOverlay";
 
+function extractSvgClipPath(svg: SVGSVGElement): string | null {
+  const vb = svg.viewBox?.baseVal;
+  const w = vb && vb.width > 0 ? vb.width : svg.clientWidth || 60;
+  const h = vb && vb.height > 0 ? vb.height : svg.clientHeight || 60;
+  const toPct = (x: number, y: number) =>
+    `${((x / w) * 100).toFixed(1)}% ${((y / h) * 100).toFixed(1)}%`;
+
+  // <polygon points="x1,y1 x2,y2 ...">
+  const polygon = svg.querySelector("polygon");
+  if (polygon) {
+    const pts = polygon.getAttribute("points")?.trim();
+    if (!pts) return null;
+    const coords = pts
+      .split(/[\s,]+/)
+      .map(Number)
+      .filter((n) => Number.isFinite(n));
+    if (coords.length < 6) return null;
+    const pairs: string[] = [];
+    for (let i = 0; i < coords.length - 1; i += 2) {
+      pairs.push(toPct(coords[i]!, coords[i + 1]!));
+    }
+    return `polygon(${pairs.join(", ")})`;
+  }
+
+  // <path d="..."> — sample points along the path
+  const path = svg.querySelector("path");
+  if (path && typeof path.getTotalLength === "function") {
+    const len = path.getTotalLength();
+    if (len <= 0) return null;
+    const steps = Math.min(36, Math.max(12, Math.round(len / 4)));
+    const pairs: string[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const pt = path.getPointAtLength((i / steps) * len);
+      pairs.push(toPct(pt.x, pt.y));
+    }
+    return `polygon(${pairs.join(", ")})`;
+  }
+
+  // <circle>, <ellipse>
+  const circle = svg.querySelector("circle");
+  if (circle) {
+    const cx = circle.cx?.baseVal?.value ?? w / 2;
+    const cy = circle.cy?.baseVal?.value ?? h / 2;
+    const r = circle.r?.baseVal?.value ?? Math.min(w, h) / 2;
+    return `ellipse(${((r / w) * 100).toFixed(1)}% ${((r / h) * 100).toFixed(1)}% at ${((cx / w) * 100).toFixed(1)}% ${((cy / h) * 100).toFixed(1)}%)`;
+  }
+
+  return null;
+}
+
 // Re-exports for external consumers — preserving existing import paths.
 export {
   filterNestedDomEditGroupItems,
@@ -99,7 +149,11 @@ export const DomEditOverlay = memo(function DomEditOverlay({
     if (!selection?.element) return fallback;
     try {
       const tag = selection.element.tagName.toLowerCase();
-      if (tag === "svg" || tag === "img" || tag === "video" || tag === "canvas") return fallback;
+      if (tag === "svg") {
+        const cp = extractSvgClipPath(selection.element as unknown as SVGSVGElement);
+        return cp ? { borderRadius: 0, clipPath: cp } : fallback;
+      }
+      if (tag === "img" || tag === "video" || tag === "canvas") return fallback;
       const win = selection.element.ownerDocument.defaultView;
       if (!win) return fallback;
       const cs = win.getComputedStyle(selection.element);
