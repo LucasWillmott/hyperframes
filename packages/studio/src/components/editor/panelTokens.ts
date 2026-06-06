@@ -1,33 +1,10 @@
-// ── Design Panel Tokens ────────────────────────────────────────────────
-// Single source of truth for the instrument-panel aesthetic.
+// ── Design Panel Tokens (for inline style={{}} usage) ──────────────────
+// Tailwind classes use `panel-*` from tailwind.config.js theme.extend.colors.
+// This file provides the same values for inline styles where Tailwind can't reach.
 
-export const PANEL_COLOR = {
-  bg: "#0C0C0E",
-  surface: "#18181B",
-  border: "#27272A",
-  borderSubtle: "rgba(255, 255, 255, 0.06)",
-  textPrimary: "#FAFAFA",
-  textSecondary: "#A1A1AA",
-  textTertiary: "#52525B",
-  textMuted: "#3F3F46",
+export const P = {
   accent: "#2DD4BF",
-  accentMuted: "rgba(45, 212, 191, 0.3)",
-  danger: "#EF4444",
-} as const;
-
-export const PANEL_FIELD_CLS =
-  "min-w-0 rounded-md border border-neutral-800 bg-neutral-900/95 px-3 py-2 text-neutral-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-colors focus-within:border-neutral-500";
-
-export const PANEL_LABEL_CLS = "text-[11px] font-medium text-neutral-400";
-
-export const PANEL_SECTION_HEADER_CLS = "text-[12px] font-semibold text-neutral-300";
-
-export const PANEL_TOGGLE = {
-  width: 28,
-  height: 16,
-  knob: 12,
-  onBg: PANEL_COLOR.accent,
-  offBg: PANEL_COLOR.border,
-  onKnob: PANEL_COLOR.textPrimary,
-  offKnob: PANEL_COLOR.textTertiary,
+  borderInput: "#27272A",
+  textMuted: "#52525B",
+  white: "#FAFAFA",
 } as const;

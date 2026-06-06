@@ -19,6 +19,7 @@ import { buildTweenSummary } from "./gsapAnimationHelpers";
 import { EaseCurveSection } from "./EaseCurveSection";
 import { ArcPathControls } from "./ArcPathControls";
 import type { ArcPathSegment } from "@hyperframes/core/gsap-parser";
+import { P } from "./panelTokens";
 const BOOLEAN_PROPS = new Set(["visibility"]);
 const STRING_PROPS = new Set(["filter", "clipPath"]);
 
@@ -100,7 +101,7 @@ function PropertyRow({
             type="button"
             onClick={() => onCommit(isVisible ? "hidden" : "visible")}
             className={`flex-shrink-0 rounded-full transition-all duration-150 relative`}
-            style={{ width: 28, height: 16, background: isVisible ? "#2DD4BF" : "#27272A" }}
+            style={{ width: 28, height: 16, background: isVisible ? P.accent : P.borderInput }}
             title={isVisible ? "Visible — click to hide" : "Hidden — click to show"}
           >
             <span
@@ -108,7 +109,7 @@ function PropertyRow({
               style={{
                 width: 12,
                 height: 12,
-                background: isVisible ? "#FAFAFA" : "#52525B",
+                background: isVisible ? P.white : P.textMuted,
                 transform: isVisible ? "translateX(14px)" : "translateX(2px)",
               }}
             />

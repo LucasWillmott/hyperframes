@@ -2,6 +2,7 @@ import { memo, useCallback } from "react";
 import type { ArcPathConfig, ArcPathSegment } from "@hyperframes/core/gsap-parser";
 import { SliderControl } from "./propertyPanelPrimitives";
 import { LABEL } from "./propertyPanelHelpers";
+import { P } from "./panelTokens";
 
 interface ArcPathControlsProps {
   arcPath: ArcPathConfig;
@@ -47,7 +48,7 @@ export const ArcPathControls = memo(function ArcPathControls({
           onClick={handleToggle}
           disabled={disabled}
           className="relative rounded-full transition-all duration-150"
-          style={{ width: 28, height: 16, background: arcPath.enabled ? "#2DD4BF" : "#27272A" }}
+          style={{ width: 28, height: 16, background: arcPath.enabled ? P.accent : P.borderInput }}
           title={arcPath.enabled ? "Disable arc motion" : "Enable arc motion"}
         >
           <span
@@ -55,7 +56,7 @@ export const ArcPathControls = memo(function ArcPathControls({
             style={{
               width: 12,
               height: 12,
-              background: arcPath.enabled ? "#FAFAFA" : "#52525B",
+              background: arcPath.enabled ? P.white : P.textMuted,
               transform: arcPath.enabled ? "translateX(14px)" : "translateX(2px)",
             }}
           />
@@ -74,7 +75,7 @@ export const ArcPathControls = memo(function ArcPathControls({
               style={{
                 width: 28,
                 height: 16,
-                background: arcPath.autoRotate ? "#2DD4BF" : "#27272A",
+                background: arcPath.autoRotate ? P.accent : "#27272A",
               }}
               title={
                 arcPath.autoRotate
@@ -87,7 +88,7 @@ export const ArcPathControls = memo(function ArcPathControls({
                 style={{
                   width: 12,
                   height: 12,
-                  background: arcPath.autoRotate ? "#FAFAFA" : "#52525B",
+                  background: arcPath.autoRotate ? P.white : P.textMuted,
                   transform: arcPath.autoRotate ? "translateX(14px)" : "translateX(2px)",
                 }}
               />
