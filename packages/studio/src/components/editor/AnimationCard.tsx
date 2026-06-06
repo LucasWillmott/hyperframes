@@ -105,7 +105,7 @@ function PropertyRow({
             title={isVisible ? "Visible — click to hide" : "Hidden — click to show"}
           >
             <span
-              className="absolute top-[2px] rounded-full transition-transform duration-150"
+              className="absolute top-[2px] left-0 rounded-full transition-transform duration-150"
               style={{
                 width: 12,
                 height: 12,

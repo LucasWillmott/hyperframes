@@ -52,7 +52,7 @@ export const ArcPathControls = memo(function ArcPathControls({
           title={arcPath.enabled ? "Disable arc motion" : "Enable arc motion"}
         >
           <span
-            className="absolute top-[2px] rounded-full transition-transform duration-150"
+            className="absolute top-[2px] left-0 rounded-full transition-transform duration-150"
             style={{
               width: 12,
               height: 12,
@@ -84,7 +84,7 @@ export const ArcPathControls = memo(function ArcPathControls({
               }
             >
               <span
-                className="absolute top-[2px] rounded-full transition-transform duration-150"
+                className="absolute top-[2px] left-0 rounded-full transition-transform duration-150"
                 style={{
                   width: 12,
                   height: 12,
