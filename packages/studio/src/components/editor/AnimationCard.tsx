@@ -521,30 +521,35 @@ export const AnimationCard = memo(function AnimationCard({
               </div>
             )}
 
-            {onSetArcPath && animation.keyframes && (
-              <div className="border-t border-neutral-800 pt-3">
-                <ArcPathControls
-                  arcPath={animation.arcPath ?? { enabled: false, autoRotate: false, segments: [] }}
-                  segmentCount={Math.max(0, (animation.keyframes?.keyframes?.length ?? 0) - 1)}
-                  onToggle={(enabled) =>
-                    onSetArcPath(animation.id, {
-                      enabled,
-                      segments: animation.arcPath?.segments,
-                    })
-                  }
-                  onUpdateSegment={(index, update) =>
-                    onUpdateArcSegment?.(animation.id, index, update)
-                  }
-                  onToggleAutoRotate={(autoRotate) =>
-                    onSetArcPath(animation.id, {
-                      enabled: true,
-                      autoRotate,
-                      segments: animation.arcPath?.segments,
-                    })
-                  }
-                />
-              </div>
-            )}
+            {onSetArcPath &&
+              (animation.properties.x != null ||
+                animation.properties.y != null ||
+                animation.keyframes) && (
+                <div className="border-t border-neutral-800 pt-3">
+                  <ArcPathControls
+                    arcPath={
+                      animation.arcPath ?? { enabled: false, autoRotate: false, segments: [] }
+                    }
+                    segmentCount={Math.max(0, (animation.keyframes?.keyframes?.length ?? 0) - 1)}
+                    onToggle={(enabled) =>
+                      onSetArcPath(animation.id, {
+                        enabled,
+                        segments: animation.arcPath?.segments,
+                      })
+                    }
+                    onUpdateSegment={(index, update) =>
+                      onUpdateArcSegment?.(animation.id, index, update)
+                    }
+                    onToggleAutoRotate={(autoRotate) =>
+                      onSetArcPath(animation.id, {
+                        enabled: true,
+                        autoRotate,
+                        segments: animation.arcPath?.segments,
+                      })
+                    }
+                  />
+                </div>
+              )}
 
             <div className="flex items-center gap-2 pt-1">
               <AddPropertyTrigger
