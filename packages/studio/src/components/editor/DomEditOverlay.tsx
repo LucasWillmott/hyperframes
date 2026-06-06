@@ -90,6 +90,22 @@ export const DomEditOverlay = memo(function DomEditOverlay({
 }: DomEditOverlayProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
+
+  const selectionBorderRadius = (() => {
+    if (!selection?.element) return 4;
+    try {
+      const tag = selection.element.tagName.toLowerCase();
+      if (tag === "svg" || tag === "img" || tag === "video" || tag === "canvas") return 4;
+      const win = selection.element.ownerDocument.defaultView;
+      if (!win) return 4;
+      const cs = win.getComputedStyle(selection.element);
+      const br = cs.borderRadius;
+      if (!br || br === "0px") return 4;
+      return br;
+    } catch {
+      return 4;
+    }
+  })();
   const gestureRef = useRef<GestureState | null>(null);
   const groupGestureRef = useRef<GroupGestureState | null>(null);
   const blockedMoveRef = useRef<BlockedMoveState | null>(null);
@@ -324,12 +340,23 @@ export const DomEditOverlay = memo(function DomEditOverlay({
         <div
           aria-hidden="true"
           data-dom-edit-hover-box="true"
-          className="pointer-events-none absolute rounded-xl border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
+          className="pointer-events-none absolute border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
           style={{
             left: hoverRect.left,
             top: hoverRect.top,
             width: hoverRect.width,
             height: hoverRect.height,
+            borderRadius: (() => {
+              try {
+                const cs = hoverSelection.element.ownerDocument.defaultView?.getComputedStyle(
+                  hoverSelection.element,
+                );
+                const br = cs?.borderRadius;
+                return br && br !== "0px" ? br : 12;
+              } catch {
+                return 12;
+              }
+            })(),
           }}
         />
       )}
@@ -398,12 +425,13 @@ export const DomEditOverlay = memo(function DomEditOverlay({
             key={selectionKey}
             ref={boxRef}
             data-dom-edit-selection-box="true"
-            className="pointer-events-auto absolute rounded-xl border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
+            className="pointer-events-auto absolute border border-studio-accent/80 bg-studio-accent/5 shadow-[0_0_0_1px_rgba(60,230,172,0.25)]"
             style={{
               left: overlayRect.left,
               top: overlayRect.top,
               width: overlayRect.width,
               height: overlayRect.height,
+              borderRadius: selectionBorderRadius ?? 12,
               cursor:
                 allowCanvasMovement && selection.capabilities.canApplyManualOffset
                   ? "move"
