@@ -111,14 +111,23 @@ export const COMMON_LOCAL_FONT_FAMILIES = [
   "SF Pro Text",
   "Avenir",
   "Avenir Next",
-  "Helvetica Neue",
-  "Arial",
-  "Georgia",
-  "Times New Roman",
   "Menlo",
   "Monaco",
-  "Courier New",
 ] as const;
+
+/**
+ * Maps local font family names to their render-time canonical equivalents.
+ * The deterministic font injector substitutes these at render time so authors
+ * know what they'll get in the final video.
+ */
+export const RENDER_ALIAS_MAP: Readonly<Record<string, string>> = {
+  "SF Pro Display": "Inter",
+  "SF Pro Text": "Inter",
+  Avenir: "Inter",
+  "Avenir Next": "Inter",
+  Menlo: "JetBrains Mono",
+  Monaco: "JetBrains Mono",
+};
 
 export function googleFontStylesheetUrl(family: string): string {
   const encodedFamily = encodeURIComponent(family.trim()).replace(/%20/g, "+");

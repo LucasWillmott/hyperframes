@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { googleFontStylesheetUrl, POPULAR_GOOGLE_FONT_FAMILIES } from "./fontCatalog";
+import {
+  googleFontStylesheetUrl,
+  POPULAR_GOOGLE_FONT_FAMILIES,
+  RENDER_ALIAS_MAP,
+} from "./fontCatalog";
 import { fontFamilyFromAssetPath, importedFontFaceCss, type ImportedFontAsset } from "./fontAssets";
 import {
   DEFAULT_FONT_FAMILIES,
@@ -440,7 +444,14 @@ export function FontFamilyField({
                       : "text-neutral-300 hover:bg-neutral-900 hover:text-neutral-100"
                   }`}
                 >
-                  <span className="min-w-0 truncate font-medium">{option.family}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate font-medium">{option.family}</span>
+                    {RENDER_ALIAS_MAP[option.family] && (
+                      <span className="flex-shrink-0 text-[9px] text-neutral-500">
+                        → {RENDER_ALIAS_MAP[option.family]}
+                      </span>
+                    )}
+                  </span>
                   <span className="flex-shrink-0 text-[9px] uppercase tracking-[0.14em] text-neutral-600">
                     {option.source}
                   </span>
