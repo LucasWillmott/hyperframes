@@ -797,6 +797,7 @@ describe("text-rendering rule injection", () => {
     const compiled = await compileForRender(projectDir, join(projectDir, "index.html"), projectDir);
 
     expect(compiled.html.replace(/\s+/g, "")).toContain("text-rendering:geometricPrecision");
+    expect(compiled.html.replace(/\s+/g, "")).toContain('font-family:"Inter",sans-serif');
   });
 });
 

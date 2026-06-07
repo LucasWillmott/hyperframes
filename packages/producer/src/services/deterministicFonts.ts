@@ -320,7 +320,7 @@ function warnUnresolvedFonts(unresolved: string[]): void {
       `    1. Use a mapped font name instead (see list above)\n` +
       `    2. Add a @font-face block in your HTML with a local or hosted font file\n` +
       `    3. Install the font locally on the render machine (Docker: add to Dockerfile)\n` +
-      `    4. Add an alias to FONT_ALIASES in deterministicFonts.ts (for contributors)\n` +
+      `    4. Add an alias to FONT_ALIAS_MAP in packages/core/src/fonts/aliases.ts (for contributors)\n` +
       `  Docs: https://hyperframes.heygen.com/docs/fonts`,
   );
 }

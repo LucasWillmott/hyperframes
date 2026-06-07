@@ -89,6 +89,15 @@ describe("font rules", () => {
       expect(findings).toHaveLength(0);
     });
 
+    it("handles case-insensitive font names", async () => {
+      const html = `<div data-composition-id="test" data-width="1920" data-height="1080">
+        <style>body { font-family: 'VERDANA', sans-serif; }</style>
+      </div>`;
+      const findings = await findByCode(html, "system_font_will_alias");
+      expect(findings).toHaveLength(1);
+      expect(findings[0]!.message).toContain("Inter");
+    });
+
     it("reports multiple aliased fonts in one finding", async () => {
       const html = `<div data-composition-id="test" data-width="1920" data-height="1080">
         <style>
