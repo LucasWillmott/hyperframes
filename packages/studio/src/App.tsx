@@ -34,7 +34,6 @@ import { buildAgentContextPreview } from "./components/editor/domEditingAgentPro
 import type { DomEditSelection } from "./components/editor/domEditing";
 import { AskAgentModal } from "./components/AskAgentModal";
 import { StudioGlobalDragOverlay } from "./components/StudioGlobalDragOverlay";
-import { StudioHeader } from "./components/StudioHeader";
 import { StudioLeftSidebar } from "./components/StudioLeftSidebar";
 import { StudioPreviewArea } from "./components/StudioPreviewArea";
 import { StudioRightPanel } from "./components/StudioRightPanel";
@@ -44,6 +43,7 @@ import { PanelLayoutProvider } from "./contexts/PanelLayoutContext";
 import { FileManagerProvider } from "./contexts/FileManagerContext";
 import { DomEditProvider } from "./contexts/DomEditContext";
 import { StudioSplash } from "./components/StudioSplash";
+import { STUDIO_INSPECTOR_PANELS_ENABLED } from "./components/editor/manualEditingAvailability";
 import { StudioToast } from "./components/StudioToast";
 import { useServerConnection } from "./hooks/useServerConnection";
 import {
@@ -485,8 +485,45 @@ export function StudioApp() {
     timelineVisible,
     toggleTimelineVisibility,
   });
+  // Adible fork: command bridge. The Studio's own header is removed; the host app's
+  // single top bar drives undo/redo by postMessage'ing the iframe. One-way + idempotent.
+  // MUST sit before the early return below — hooks run unconditionally (React #310).
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      const data = e.data as { type?: string; cmd?: string } | null;
+      if (!data || data.type !== "adible-studio") return;
+      switch (data.cmd) {
+        case "undo":
+          void appHotkeys.handleUndo();
+          break;
+        case "redo":
+          void appHotkeys.handleRedo();
+          break;
+        case "capture":
+          void frameCapture.handleCaptureFrameClick({
+            preventDefault() {},
+          } as unknown as Parameters<typeof frameCapture.handleCaptureFrameClick>[0]);
+          break;
+        case "inspector": {
+          if (!STUDIO_INSPECTOR_PANELS_ENABLED) break;
+          if (panelLayout.rightCollapsed || !inspectorPanelActive) {
+            panelLayout.setRightPanelTab("design");
+            panelLayout.setRightCollapsed(false);
+          } else {
+            domEditSession.clearDomSelection();
+            panelLayout.setRightCollapsed(true);
+          }
+          break;
+        }
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [appHotkeys, frameCapture, panelLayout, inspectorPanelActive, domEditSession]);
+
   if (resolving || waitingForServer || !projectId)
     return <StudioSplash waiting={waitingForServer} />;
+
   const timelineToolbar = (
     <TimelineToolbar
       toggleTimelineVisibility={toggleTimelineVisibility}
@@ -506,15 +543,9 @@ export function StudioApp() {
               onDragLeave={dragOverlay.onDragLeave}
               onDrop={dragOverlay.onDrop}
             >
-              <StudioHeader
-                captureFrameHref={frameCapture.captureFrameHref}
-                captureFrameFilename={frameCapture.captureFrameFilename}
-                handleCaptureFrameClick={frameCapture.handleCaptureFrameClick}
-                refreshCaptureFrameTime={frameCapture.refreshCaptureFrameTime}
-                inspectorButtonActive={inspectorButtonActive}
-                inspectorPanelActive={inspectorPanelActive}
-              />
-
+              {/* Adible fork: Studio header removed — the host app's single top bar
+                  carries title/back/save/remix/context + drives undo/redo via the
+                  postMessage bridge above. */}
               <div className="flex flex-1 min-h-0">
                 <StudioLeftSidebar
                   leftSidebarRef={leftSidebarRef}
