@@ -153,7 +153,7 @@ const CANONICAL_FONTS: Record<string, CanonicalFontSpec> = {
   },
 };
 
-const FONT_ALIASES: Record<string, keyof typeof CANONICAL_FONTS> = {
+export const FONT_ALIASES: Record<string, keyof typeof CANONICAL_FONTS> = {
   inter: "inter",
   "helvetica neue": "inter",
   helvetica: "inter",
@@ -185,7 +185,57 @@ const FONT_ALIASES: Record<string, keyof typeof CANONICAL_FONTS> = {
   lato: "lato",
   poppins: "poppins",
   "segoe ui": "roboto",
+
+  // macOS sans-serif system fonts → inter
+  "sf pro": "inter",
+  "sf pro display": "inter",
+  "sf pro text": "inter",
+  "sf pro rounded": "inter",
+  avenir: "inter",
+  "avenir next": "inter",
+  "lucida grande": "inter",
+  geneva: "inter",
+  optima: "inter",
+
+  // Windows sans-serif system fonts → inter
+  verdana: "inter",
+  tahoma: "inter",
+  "trebuchet ms": "inter",
+  calibri: "inter",
+  candara: "inter",
+  corbel: "inter",
+  "lucida sans": "inter",
+  "lucida sans unicode": "inter",
+
+  // Linux sans-serif system fonts → inter
+  "noto sans": "inter",
+  "dejavu sans": "inter",
+  "liberation sans": "inter",
+
+  // Monospace system fonts → jetbrains-mono
+  "sf mono": "jetbrains-mono",
+  menlo: "jetbrains-mono",
+  monaco: "jetbrains-mono",
+  consolas: "jetbrains-mono",
+  "lucida console": "jetbrains-mono",
+  "lucida sans typewriter": "jetbrains-mono",
+  "andale mono": "jetbrains-mono",
+  "dejavu sans mono": "jetbrains-mono",
+  "liberation mono": "jetbrains-mono",
+
+  // Serif system fonts → eb-garamond
+  georgia: "eb-garamond",
+  palatino: "eb-garamond",
+  "palatino linotype": "eb-garamond",
+  "book antiqua": "eb-garamond",
+  cambria: "eb-garamond",
+  times: "eb-garamond",
+  "times new roman": "eb-garamond",
+  "dejavu serif": "eb-garamond",
+  "liberation serif": "eb-garamond",
 };
+
+export const FONT_ALIAS_KEYS: ReadonlySet<string> = new Set(Object.keys(FONT_ALIASES));
 
 function normalizeFamilyName(family: string): string {
   return family
