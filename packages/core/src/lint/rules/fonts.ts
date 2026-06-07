@@ -1,4 +1,4 @@
-import { FONT_ALIAS_KEYS } from "../../fonts/aliases";
+import { FONT_ALIAS_KEYS, resolveAliasDisplayName } from "../../fonts/aliases";
 import type { LintContext, HyperframeLintFinding } from "../context";
 
 const GENERIC_FAMILIES = new Set([
@@ -62,6 +62,18 @@ function extractUsedFontFamilies(styles: Array<{ content: string }>): string[] {
   return used;
 }
 
+function collectAliasedFonts(used: string[], declared: Set<string>): string[] {
+  const aliased: string[] = [];
+  for (const name of used) {
+    if (declared.has(name)) continue;
+    const displayName = resolveAliasDisplayName(name);
+    if (!displayName) continue;
+    if (displayName.toLowerCase() === name) continue;
+    aliased.push(`'${name}' → ${displayName}`);
+  }
+  return aliased;
+}
+
 export const fontRules: Array<(ctx: LintContext) => HyperframeLintFinding[]> = [
   // google_fonts_import
   ({ styles, source }) => {
@@ -85,6 +97,24 @@ export const fontRules: Array<(ctx: LintContext) => HyperframeLintFinding[]> = [
       });
     }
     return findings;
+  },
+
+  // system_font_will_alias — inform when a font will be silently substituted
+  ({ styles }) => {
+    const declared = extractFontFaceFamilies(styles);
+    const used = extractUsedFontFamilies(styles);
+    const aliased = collectAliasedFonts(used, declared);
+    if (aliased.length === 0) return [];
+    return [
+      {
+        code: "system_font_will_alias",
+        severity: "info" as const,
+        message:
+          `Font ${aliased.length === 1 ? "family" : "families"} will be substituted at render time: ${aliased.join(", ")}. ` +
+          "The renderer maps these to bundled fonts for cross-platform consistency. " +
+          "Use the target font name directly for consistent preview and render results.",
+      },
+    ];
   },
 
   // font_family_without_font_face
