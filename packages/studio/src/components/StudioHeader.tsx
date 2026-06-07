@@ -10,6 +10,8 @@ import { usePanelLayoutContext } from "../contexts/PanelLayoutContext";
 import { useDomEditContext } from "../contexts/DomEditContext";
 import { trackStudioEvent } from "../utils/studioTelemetry";
 
+export type RecordingState = "idle" | "recording" | "preview";
+
 export interface StudioHeaderProps {
   captureFrameHref: string;
   captureFrameFilename: string;
@@ -18,6 +20,9 @@ export interface StudioHeaderProps {
   inspectorButtonActive: boolean;
   inspectorPanelActive: boolean;
   onExport?: () => void;
+  recordingState?: RecordingState;
+  recordingDuration?: number;
+  onToggleRecording?: () => void;
 }
 
 function HyperframesLogo() {
@@ -149,6 +154,9 @@ export function StudioHeader({
   inspectorButtonActive,
   inspectorPanelActive,
   onExport,
+  recordingState = "idle",
+  recordingDuration = 0,
+  onToggleRecording,
 }: StudioHeaderProps) {
   const { projectId, editHistory, handleUndo, handleRedo } = useStudioContext();
   const { rightCollapsed, setRightCollapsed, setRightPanelTab } = usePanelLayoutContext();
@@ -224,6 +232,49 @@ export function StudioHeader({
           <Camera size={14} />
           <span>Capture</span>
         </a>
+        {onToggleRecording && (
+          <button
+            type="button"
+            onClick={() => {
+              trackStudioEvent("toolbar_action", {
+                action: recordingState === "recording" ? "stop_recording" : "start_recording",
+              });
+              onToggleRecording();
+            }}
+            className={`h-7 flex items-center gap-1.5 px-2.5 rounded-md text-[11px] font-medium transition-colors ${
+              recordingState === "recording"
+                ? "bg-red-500/15 text-red-400 border border-red-500/30 animate-pulse"
+                : recordingState === "preview"
+                  ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                  : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800"
+            }`}
+            title={
+              recordingState === "recording"
+                ? "Stop recording (R)"
+                : recordingState === "preview"
+                  ? "Recording preview"
+                  : "Record gesture (R)"
+            }
+            aria-label={
+              recordingState === "recording" ? "Stop recording" : "Start gesture recording"
+            }
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              {recordingState === "recording" ? (
+                <rect x="1" y="1" width="8" height="8" rx="1" fill="currentColor" />
+              ) : (
+                <circle cx="5" cy="5" r="4.5" fill="currentColor" />
+              )}
+            </svg>
+            {recordingState === "recording" ? (
+              <span>{recordingDuration.toFixed(1)}s</span>
+            ) : recordingState === "preview" ? (
+              <span>Preview</span>
+            ) : (
+              <span>Record</span>
+            )}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => {
