@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { FONT_ALIAS_MAP } from "@hyperframes/core/fonts/aliases";
 import { parseHTML } from "linkedom";
 import { EMBEDDED_FONT_DATA } from "./fontData.generated.js";
 
@@ -153,89 +154,11 @@ const CANONICAL_FONTS: Record<string, CanonicalFontSpec> = {
   },
 };
 
-export const FONT_ALIASES: Record<string, keyof typeof CANONICAL_FONTS> = {
-  inter: "inter",
-  "helvetica neue": "inter",
-  helvetica: "inter",
-  arial: "inter",
-  "helvetica bold": "inter",
-  montserrat: "montserrat",
-  futura: "montserrat",
-  "din alternate": "montserrat",
-  "arial black": "montserrat",
-  outfit: "outfit",
-  nunito: "nunito",
-  oswald: "oswald",
-  "bebas neue": "league-gothic",
-  "league gothic": "league-gothic",
-  "archivo black": "archivo-black",
-  "space mono": "space-mono",
-  "ibm plex mono": "ibm-plex-mono",
-  "jetbrains mono": "jetbrains-mono",
-  "courier new": "jetbrains-mono",
-  courier: "jetbrains-mono",
-  "eb garamond": "eb-garamond",
-  garamond: "eb-garamond",
-  "playfair display": "playfair-display",
-  "source code pro": "source-code-pro",
-  "noto sans jp": "noto-sans-jp",
-  "noto sans japanese": "noto-sans-jp",
-  roboto: "roboto",
-  "open sans": "open-sans",
-  lato: "lato",
-  poppins: "poppins",
-  "segoe ui": "roboto",
+// FONT_ALIASES derives from the shared alias map in @hyperframes/core.
+// The cast is safe: every value in FONT_ALIAS_MAP is a valid CANONICAL_FONTS key.
+export const FONT_ALIASES = FONT_ALIAS_MAP as Record<string, keyof typeof CANONICAL_FONTS>;
 
-  // macOS sans-serif system fonts → inter
-  "sf pro": "inter",
-  "sf pro display": "inter",
-  "sf pro text": "inter",
-  "sf pro rounded": "inter",
-  avenir: "inter",
-  "avenir next": "inter",
-  "lucida grande": "inter",
-  geneva: "inter",
-  optima: "inter",
-
-  // Windows sans-serif system fonts → inter
-  verdana: "inter",
-  tahoma: "inter",
-  "trebuchet ms": "inter",
-  calibri: "inter",
-  candara: "inter",
-  corbel: "inter",
-  "lucida sans": "inter",
-  "lucida sans unicode": "inter",
-
-  // Linux sans-serif system fonts → inter
-  "noto sans": "inter",
-  "dejavu sans": "inter",
-  "liberation sans": "inter",
-
-  // Monospace system fonts → jetbrains-mono
-  "sf mono": "jetbrains-mono",
-  menlo: "jetbrains-mono",
-  monaco: "jetbrains-mono",
-  consolas: "jetbrains-mono",
-  "lucida console": "jetbrains-mono",
-  "lucida sans typewriter": "jetbrains-mono",
-  "andale mono": "jetbrains-mono",
-  "dejavu sans mono": "jetbrains-mono",
-  "liberation mono": "jetbrains-mono",
-
-  // Serif system fonts → eb-garamond
-  georgia: "eb-garamond",
-  palatino: "eb-garamond",
-  "palatino linotype": "eb-garamond",
-  "book antiqua": "eb-garamond",
-  cambria: "eb-garamond",
-  times: "eb-garamond",
-  "times new roman": "eb-garamond",
-  "dejavu serif": "eb-garamond",
-  "liberation serif": "eb-garamond",
-};
-
-export const FONT_ALIAS_KEYS: ReadonlySet<string> = new Set(Object.keys(FONT_ALIASES));
+export { FONT_ALIAS_KEYS } from "@hyperframes/core/fonts/aliases";
 
 function normalizeFamilyName(family: string): string {
   return family

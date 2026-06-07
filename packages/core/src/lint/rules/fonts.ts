@@ -1,3 +1,4 @@
+import { FONT_ALIAS_KEYS } from "../../fonts/aliases";
 import type { LintContext, HyperframeLintFinding } from "../context";
 
 const GENERIC_FAMILIES = new Set([
@@ -18,43 +19,6 @@ const GENERIC_FAMILIES = new Set([
   "initial",
   "unset",
   "revert",
-]);
-
-// Fonts pre-bundled as data URIs in the producer (deterministicFonts.ts FONT_ALIASES).
-// These render correctly without @font-face — the producer injects them automatically.
-// Must match the keys in packages/producer/src/services/deterministicFonts.ts exactly.
-const PRODUCER_BUNDLED_FONTS = new Set([
-  "inter",
-  "helvetica neue",
-  "helvetica",
-  "arial",
-  "helvetica bold",
-  "montserrat",
-  "futura",
-  "din alternate",
-  "arial black",
-  "outfit",
-  "nunito",
-  "oswald",
-  "bebas neue",
-  "league gothic",
-  "archivo black",
-  "space mono",
-  "ibm plex mono",
-  "jetbrains mono",
-  "courier new",
-  "courier",
-  "eb garamond",
-  "garamond",
-  "playfair display",
-  "source code pro",
-  "noto sans jp",
-  "noto sans japanese",
-  "roboto",
-  "open sans",
-  "lato",
-  "poppins",
-  "segoe ui",
 ]);
 
 function extractFontFaceFamilies(styles: Array<{ content: string }>): Set<string> {
@@ -129,9 +93,7 @@ export const fontRules: Array<(ctx: LintContext) => HyperframeLintFinding[]> = [
     const declared = extractFontFaceFamilies(styles);
     const used = extractUsedFontFamilies(styles);
 
-    const undeclared = used.filter(
-      (name) => !declared.has(name) && !PRODUCER_BUNDLED_FONTS.has(name),
-    );
+    const undeclared = used.filter((name) => !declared.has(name) && !FONT_ALIAS_KEYS.has(name));
     if (undeclared.length === 0) return findings;
 
     findings.push({
